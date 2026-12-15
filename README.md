@@ -79,7 +79,7 @@ ferrous-3d/
 ├── src/
 │   ├── App.tsx
 │   ├── engine/         # WebGL2 renderer, camera, scene, transforms
-│   │   └── core.wasm   # compiled Rust engine (see note below)
+│   │   └── core.wasm   # compiled Rust engine (included in repo)
 │   └── ui/             # viewport, panels, widgets, render window
 ├── scripts/            # headless smoke tests (test-core.mjs, test-app.ts)
 ├── index.html
@@ -88,33 +88,38 @@ ferrous-3d/
 
 ## Build & run
 
-> **⚠️ Important — `core.wasm` is not in this repo.**
-> The compiled Rust engine (`src/engine/core.wasm`) and `scripts/render-demo.png` are binary
-> files and are not stored in GitHub. **You must rebuild `core.wasm` first (step 1)** —
-> without it the app will not run. The live demo already includes it.
-
-Prerequisites: [Rust](https://rustup.rs/) with the WASM target, and Node.js.
+**Clone runs directly** — the compiled Rust engine (`src/engine/core.wasm`) is included
+in this repo, so no Rust setup is needed to run the app. You only need Node.js.
 
 ```bash
-# 0. one-time: add the WebAssembly target
+git clone https://github.com/abhishekaravindseeram/ferrous-3d.git
+cd ferrous-3d
+npm install
+npm run dev          # Vite dev server
+```
+
+Production build (single self-contained `dist/index.html`):
+
+```bash
+npm run build        # -> dist/index.html (441.95 kB)
+```
+
+### Optional: rebuild the Rust engine
+
+Only needed if you change the Rust code in `rust-core/`. Requires
+[Rust](https://rustup.rs/) with the WASM target.
+
+```bash
+# one-time: add the WebAssembly target
 rustup target add wasm32-unknown-unknown
 
-# 1. build the Rust engine -> src/engine/core.wasm
+# build the Rust engine -> src/engine/core.wasm
 cd rust-core
 cargo test                                            # unit tests
 cargo build --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/ferrous_core.wasm ../src/engine/core.wasm
-
-# 2. build the web app (single self-contained dist/index.html)
 cd ..
-npm install
-npm run build        # -> dist/index.html (441.95 kB)
-```
-
-For local development instead:
-
-```bash
-npm run dev          # Vite dev server
+npm run build
 ```
 
 `scripts/test-core.mjs` and `scripts/test-app.ts` are headless smoke tests — they path-trace
