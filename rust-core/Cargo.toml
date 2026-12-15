@@ -1,0 +1,19 @@
+[package]
+name = "ferrous_core"
+version = "0.1.0"
+edition = "2021"
+description = "Ferrous 3D - tiny Blender-style geometry + path tracing core (Rust -> WebAssembly)"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Zero dependencies on purpose: the whole engine compiles to a few dozen KB.
+[dependencies]
+
+[profile.release]
+opt-level = "z"       # optimise for size
+lto = true            # whole-program optimisation
+codegen-units = 1
+panic = "abort"       # no unwinding tables
+strip = true          # drop symbols
